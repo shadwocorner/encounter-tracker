@@ -1,0 +1,88 @@
+/* The gaps, column widths and row heights are also used as numbers in layout.js: change them together. */
+:root {
+  --ground: #1a2030; --panel: #222a3c; --line: #3a4560; --ink: #eef1f7; --soft: #a9b2c6; --done: #8f99b0; --field: #141927;
+  --row: 26px; --cell: 44px;     /* page.js sets --row */
+  --display: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }     /* a phone held sideways must not enlarge the text */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.25 var(--body); }
+button, input, select { font: inherit; color: inherit; }
+button, label, select { cursor: pointer; }
+:focus-visible { outline: 2px solid #ffd36b; outline-offset: -2px; }
+
+/* The bar */
+#bar { position: sticky; top: 0; z-index: 2; background: var(--ground); padding: 7px 12px; display: flex; flex-wrap: wrap; gap: 7px 14px; align-items: center; }
+.searchrow { flex: 0 1 250px; display: flex; }
+#find { width: 100%; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; }
+#find::placeholder { color: var(--soft); opacity: 1; }
+.options { display: flex; flex-wrap: wrap; gap: 7px 14px; align-items: center; flex: 1 1 auto; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { background: none; border: 0; border-left: 1px solid var(--line); padding: 5px 11px; color: var(--soft); white-space: nowrap; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.checks { display: flex; gap: 14px; }
+.checks label { display: flex; align-items: center; gap: 6px; }
+.checks input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
+#count { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; }
+#count b { color: var(--ink); font-weight: 600; }
+#game { max-width: 150px; height: 30px; background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+.games .searchrow { flex: 1 1 110px; max-width: 250px; }     /* the game picker takes its room from the search box */
+.message { flex: 1 1 100%; margin: 0; padding: 5px 10px; border: 1px solid #ffd36b; border-radius: 4px; }
+#new { background: none; border: 1px solid var(--line); border-radius: 4px; padding: 5px 11px; }
+
+/* The list */
+#list { display: flex; gap: 10px; padding: 0 12px 8px; align-items: flex-start; }
+.empty { margin: 0; padding: 30px 0; color: var(--soft); }
+.late { animation: late 2s step-end; }     /* it stands in the page from the start, so do not flash it while loading */
+@keyframes late { from { opacity: 0; } }
+.col { flex: 1 1 0; min-width: 0; max-width: 345px; }
+.group { margin: 0 0 8px; border-radius: 4px; overflow: hidden; --edge: var(--line); --tint: var(--panel); --head: #323d57; }
+.col .group:last-child { margin-bottom: 0; }
+.hued { --edge: oklch(0.40 0.045 var(--hue)); --tint: oklch(0.275 0.028 var(--hue)); --head: oklch(0.40 0.085 var(--hue)); }
+.head, .line { display: grid; grid-template-columns: minmax(0, 1fr) var(--cell) var(--cell); height: var(--row); }
+.head { background: var(--head); align-items: center; }
+.head h2 { margin: 0; padding: 0 8px; font: 600 16px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head h2 small { font-weight: 400; font-size: 13px; }
+.head span { text-align: center; font: 12.5px var(--display); }
+.item { background: var(--tint); }
+.line { border-top: 1px solid var(--edge); }
+.name { padding: 0 8px; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.indent .name { padding-left: 26px; color: var(--soft); }
+.plain .name { color: var(--soft); }
+.used .name { color: var(--done); }
+.missed .name { text-decoration: line-through; }
+.tick { border: 0; border-left: 1px solid var(--edge); background: none; padding: 0; display: grid; place-items: center; }
+.tick i { width: 17px; height: 17px; border: 1.5px solid var(--soft); border-radius: 3px; display: grid; place-items: center; }
+.tick svg { width: 14px; height: 14px; fill: none; stroke: var(--ground); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.tick:hover i { border-color: var(--ink); }
+.tick[aria-checked="true"] i { background: var(--ink); border-color: var(--ink); }
+.tick[aria-checked="true"] svg { visibility: visible; }
+
+/* Fingers, on phones and tablets: larger boxes. The rows are 45 high, see layout.js. */
+[data-mode="touch"] { --cell: 52px; }
+:is([data-mode="phone"], [data-mode="touch"]) .tick i { width: 26px; height: 26px; }
+:is([data-mode="phone"], [data-mode="touch"]) .tick svg { width: 21px; height: 21px; }
+
+/* An iPhone or iPad zooms in on a field with text smaller than 16 pixels, and stays that way. */
+:is([data-mode="phone"], [data-mode="touch"]) :is(#find, #game) { font-size: 16px; }
+
+/* Phones: one column, and only the search box stays at the top */
+[data-mode="phone"] { --cell: clamp(44px, 14vw, 52px); }
+[data-mode="phone"] #bar { display: contents; }
+[data-mode="phone"] .searchrow { position: sticky; top: 0; z-index: 2; background: var(--ground); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+[data-mode="phone"] #find { padding: 11px 12px; }
+[data-mode="phone"] .options { padding: 10px 12px; gap: 8px 12px; }
+[data-mode="phone"] .searchrow { max-width: none; }
+[data-mode="phone"] #game { flex: 1 1 100%; max-width: none; height: 40px; }
+[data-mode="phone"] .message { margin: 10px 12px; }
+[data-mode="phone"] .seg { flex: 1 1 100%; }
+[data-mode="phone"] .seg button { flex: 1 1 auto; padding: 10px 8px; font-size: 14px; }
+[data-mode="phone"] .checks { flex: 1 1 auto; }
+[data-mode="phone"] .checks label { min-height: 40px; }
+[data-mode="phone"] #new { padding: 9px 12px; }
+[data-mode="phone"] #count { margin-left: 0; order: 1; flex: 1 1 100%; }
+[data-mode="phone"] .col { max-width: none; }
+[data-mode="phone"] .group { margin-bottom: 16px; }

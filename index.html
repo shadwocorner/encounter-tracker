@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encounter tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bar">
+  <div class="searchrow"><input id="find" type="search" placeholder="Find an area, e.g. route 7" aria-label="Find an area" autocomplete="off"></div>
+  <div class="options">
+    <select id="game" aria-label="Game" autocomplete="off" hidden></select>
+    <div class="seg" id="view" role="group" aria-label="Order"><button data-view="game">Game order</button><button data-view="habitat">Habitat</button><button data-view="az">A–Z</button></div>
+    <div class="seg" id="show" role="group" aria-label="Show"><button data-show="all">All</button><button data-show="open">Open</button><button data-show="notCaught">Not caught</button><button data-show="caught">Caught</button></div>
+    <div class="checks"><label><input type="checkbox" id="gifts" autocomplete="off" checked>Gifts</label><label><input type="checkbox" id="statics" autocomplete="off" checked>Statics</label></div>
+    <div id="count"></div>
+    <button id="new">New run</button>
+  </div>
+  <p id="warning" class="message" role="status" hidden></p>
+  <p id="problem" class="message" role="status" hidden></p>
+</div>
+<main id="list"><p class="empty late">The list could not be loaded. Keep index.html together with the other files from its folder.</p></main>
+<template id="box"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></i></template>
+<script src="rules.js"></script>
+<script src="games/white2.js"></script>
+<script src="layout.js"></script>
+<script src="store.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
