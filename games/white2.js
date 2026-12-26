@@ -1,8 +1,9 @@
-// Pokémon White 2. Source of every name, group and order: docs/white2-areas.md
+// Pokémon Black 2 and White 2: the same areas. Source of every name, group and order: docs/white2-areas.md
+// The id stays 'white2', because saved ticks belong to it.
 // Areas stand in game order. Renaming an area loses the tick people saved for it.
 addGame({
   id: 'white2',
-  name: 'Pokémon White 2',
+  name: 'Pokémon Black 2 / White 2',
   // [name, colour as a hue from 0 to 360, or null for grey]
   groups: [
     ['Aspertia, Virbank', 25],
