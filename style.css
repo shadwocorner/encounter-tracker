@@ -49,9 +49,10 @@ button, label, select { cursor: pointer; }
 .head span { text-align: center; font: 12.5px var(--display); }
 .item { background: var(--tint); }
 .line { border-top: 1px solid var(--edge); }
-.name { padding: 0 8px; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name { padding: calc((var(--row) - 1px - 1.25em) / 2) 8px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }     /* as high as the row, so that all of it opens the popup */
 .indent .name { padding-left: 26px; color: var(--soft); }
 .plain .name { color: var(--soft); }
+.line:not(.plain) .name { cursor: default; }     /* you point at it for the levels, not to select the text */
 .used .name { color: var(--done); }
 .missed .name { text-decoration: line-through; }
 .tick { border: 0; border-left: 1px solid var(--edge); background: none; padding: 0; display: grid; place-items: center; }
@@ -60,6 +61,30 @@ button, label, select { cursor: pointer; }
 .tick:hover i { border-color: var(--ink); }
 .tick[aria-checked="true"] i { background: var(--ink); border-color: var(--ink); }
 .tick[aria-checked="true"] svg { visibility: visible; }
+
+/* The popup with levels, see popup.js. With a mouse or keyboard popup.js puts it near the row; clicks go through it. */
+.pop { --edge: var(--line); --head: #323d57; position: fixed; z-index: 5; left: 0; top: 0; width: max-content; min-width: 212px; max-width: min(340px, 100vw - 12px);
+  background: #111624; border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; box-shadow: 0 8px 26px #0009; pointer-events: none; }
+.pop.hued { --edge: oklch(0.52 0.08 var(--hue)); --head: oklch(0.40 0.085 var(--hue)); }
+.pop > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 10px; }
+.pop > .pophead { align-items: baseline; background: var(--head); padding: 5px 10px; font: 600 15px/1.3 var(--display); }
+.pophead :last-child { font: 12.5px var(--display); }
+.poprow + .poprow { border-top: 1px solid #ffffff14; }
+.pop > .part { padding: 1px 10px; font-size: 13px; }
+.pop > .poprow + .part { border-top: 1px solid var(--edge); padding-top: 5px; }
+.pop > .part:last-child { padding-bottom: 6px; }
+:is(.poprow, .part) span { color: var(--soft); }
+.pop b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* For a finger it slides in at the bottom. */
+.pop.sheet { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-width: 420px; max-height: calc(100% - 16px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
+  pointer-events: auto; font-size: 16px; animation: rise 0.15s ease-out; }
+.pop.sheet > .poprow { padding: 8px 12px; }
+.pop.sheet > .part { padding-inline: 12px; font-size: 14px; }
+@keyframes rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .pop.sheet { animation: none; } }
+/* Safari on an iPhone reports a tap beside the list only if that place looks clickable. */
+:root:has(.sheet) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Fingers, on phones and tablets: larger boxes. The rows are 45 high, see layout.js. */
 [data-mode="touch"] { --cell: 52px; }

@@ -1,4 +1,5 @@
-// Draws the list and handles clicks. What to show comes from rules.js, how it fits from layout.js, saving from store.js.
+// Draws the list and the popup with levels, and handles clicks. What to show comes from rules.js, how it fits from layout.js,
+// saving from store.js, and when the popup opens from popup.js.
 (() => {
   const root = document.documentElement, $ = id => document.getElementById(id);
   const store = Tracker.createStore(() => window.localStorage);
@@ -41,19 +42,37 @@
     b.setAttribute('aria-label', `${row.label}: ${name === 'met' ? 'encountered' : 'caught'}`);
     b.dataset.row = row.id;
     b.dataset.box = name;
+    if (row.levels && name === 'met') b.setAttribute('aria-description', levelsAloud(row));
     return b;
   }
 
   function line({ row, text, indent }) {
     const name = element('span', 'name', text), mark = row ? ticks[row.id] : undefined;
     const e = element('div', 'line', name);
-    if (row) { name.title = row.label; e.append(box(row, 'met', !!mark), box(row, 'caught', mark === 'caught')); }
+    if (row) { rowOf.set(e, row); e.append(box(row, 'met', !!mark), box(row, 'caught', mark === 'caught')); }
+    if (row && !row.levels) name.title = row.label;     // the popup says the full name too
     e.classList.toggle('plain', !row);
     e.classList.toggle('indent', indent);
     e.classList.toggle('used', !!mark);
     e.classList.toggle('missed', mark === 'met');
     return e;
   }
+
+  const rowOf = new WeakMap();     // which row a line on the screen is about
+
+  // The popup for a line of the list, if its row has levels.
+  function levels(line) {
+    const row = rowOf.get(line);
+    if (!row?.levels) return null;
+    const say = ({ low, high }) => low === high ? `${low}` : `${low}–${high}`;
+    const part = (className, of) => element('div', className, element('span', '', of.text), element('b', '', say(of)));
+    const popup = element('div', 'pop', element('div', 'pophead', element('span', '', row.label), element('span', '', 'Level')),
+      ...row.levels.lines.map(l => part('poprow', l)), ...row.levels.parts.map(l => part('part', l)));
+    popup.setAttribute('aria-hidden', true);     // a screen reader gets it with the first box
+    return hued(popup, getComputedStyle(line).getPropertyValue('--hue') || null);
+  }
+  const levelsAloud = ({ levels: { lines, parts } }) => 'Levels. ' +
+    [...lines, ...parts].map(({ text, low, high }) => `${text}: ${low === high ? low : `${low} to ${high}`}`).join('; ');
 
   function section(part) {
     const title = element('h2', '', Tracker.partTitle(part)), enc = element('span', '', 'Enc.');
@@ -101,7 +120,10 @@
     if (root.clientWidth !== width) lay();
   }
 
+  // Only an extra: right after an update a browser may still have an index.html that does not load popup.js.
+  const popup = Tracker.createPopup?.($('list'), levels) ?? { close() {} };
   function draw() {
+    popup.close();     // the line it is about is drawn again
     const y = scrollY, { row, box: name } = document.activeElement?.dataset ?? {};
     drawBar();
     drawList();

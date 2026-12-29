@@ -54,6 +54,19 @@
     }
   };
 
+  // Where the popup with levels stands: right of the mouse (x) and just below its row, or just above it if there is no
+  // room below. Only in a very low window it stands beside the row. As long as its row is in the window it is too, and it
+  // covers that row only if the window is so small that it fits on no side of it.
+  Tracker.place = ({ x, row, width, height, windowWidth, windowHeight }) => {
+    const EDGE = 6, GAP = 4, FROM_MOUSE = 12;
+    const inside = (at, size, room) => Math.max(EDGE, Math.min(at, room - EDGE - size));
+    const left = inside(x + FROM_MOUSE, width, windowWidth);
+    if (row.bottom + GAP + height <= windowHeight - EDGE) return { left, top: row.bottom + GAP };
+    if (row.top - GAP - height >= EDGE) return { left, top: row.top - GAP - height };
+    const right = row.right + EDGE;
+    return { left: inside(right + width <= windowWidth - EDGE ? right : row.left - EDGE - width, width, windowWidth), top: inside(row.top, height, windowHeight) };
+  };
+
   // The heading of one part of a group. The A-Z list has no title of its own, so its parts get their first and last letter.
   Tracker.partTitle = ({ group, items }) => {
     if (group.title !== null) return group.title;
